@@ -484,7 +484,10 @@ def receive_file(ser, filename):
 
             def try_finalize(token):
                 """Verify and finalise the file; caller returns afterwards."""
-                f.flush()
+                # Close before verifying/renaming: Windows cannot rename a
+                # file that is still open (WinError 32).  The enclosing
+                # `with` block tolerates the extra close().
+                f.close()
                 actual_crc = file_crc(temp_filename)
                 if actual_crc != expected_crc:
                     send_result(ser, FAIL, token=token)
